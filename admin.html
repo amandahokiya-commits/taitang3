@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>台糖3號招待所 後台</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1b2520;--mute:#5d6c64;--line:#e2e8e4;--soft:#f2f6f3;--green:#1d6b45;--greenT:#dcefe3;--amber:#b97c0c;--amberT:#fbf0d6;--red:#b83a2a;--redT:#f8dfda}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:0 0 10px}
+a{color:var(--green)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:42px;cursor:pointer}
+button:hover{background:var(--soft)}
+.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}.pri:hover{background:var(--green);filter:brightness(1.08)}
+.msg{border-radius:10px;padding:10px 12px;margin:0 0 14px;background:var(--amberT)}
+.msg.ok{background:var(--greenT);color:var(--green)}.msg.err{background:var(--redT);color:var(--red)}
+.login{max-width:520px;display:grid;gap:12px}
+.login input{border:1px solid var(--mute);border-radius:10px;padding:10px 12px}
+.login ol{margin:0;padding-left:20px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.calhd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.calhd b{font-size:20px;margin-right:auto}
+.dw,.c7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dw span{text-align:center;font-size:13px;color:var(--mute)}
+.cd{min-height:64px;border-radius:10px;background:var(--soft);padding:4px 6px;font-size:13px;cursor:pointer;border:0;text-align:left;display:flex;flex-direction:column;gap:2px}
+.cd.blank{visibility:hidden}.cd.today{outline:2px solid var(--ink)}
+.cd .t{font-size:11px;border-radius:5px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s0{background:var(--amberT);color:#6b4a00}.s1{background:var(--amber);color:#fff}.s2{background:var(--green);color:#fff}.s3{background:#ddd;color:#666;text-decoration:line-through}.s4{background:#e6e6e6;color:#444}
+.list{display:grid;gap:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.card:hover{background:var(--soft)}.card small{color:var(--mute);grid-column:1}.card .tag{font-size:12px;border-radius:20px;padding:1px 8px;align-self:start}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px}
+form h2,.full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label input,label select,label textarea{border:1px solid var(--mute);border-radius:10px;padding:8px 10px;color:var(--ink);background:var(--bg);min-height:42px}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.acts .del{margin-right:auto;color:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){form{grid-template-columns:1fr}.cd{min-height:52px}}
+</style></head><body><div class="wrap">
+<header><h1>台糖3號招待所 後台</h1><div><a href="./" target="_blank">看前台網站</a> <button id="logout" hidden>登出</button></div></header>
+<p class="msg" id="msg" hidden></p>
+
+<section id="loginBox" class="login" hidden>
+  <h2>登入後台</h2>
+  <p style="margin:0">第一次使用，請貼上你在 GitHub 建立的「後台金鑰」。這台裝置記住後就不用再輸入。</p>
+  <input id="tok" type="password" placeholder="github_pat_..." autocomplete="off">
+  <button class="pri" id="loginB">登入</button>
+  <ol><li>金鑰只存在這台裝置的瀏覽器裡，不會出現在網站上。</li><li>換手機或電腦時，需要再貼一次。</li></ol>
+</section>
+
+<section id="app" hidden>
+  <div class="grid">
+    <div>
+      <div class="calhd"><b id="calT"></b><button id="prev" aria-label="上個月">‹</button><button id="today">今天</button><button id="next" aria-label="下個月">›</button></div>
+      <div class="dw"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="c7" id="cal"></div>
+      <p class="note">點日曆上的日期新增訂單，點訂單可以修改。存檔後約1分鐘，前台空房日曆就會更新。</p>
+    </div>
+    <div>
+      <form id="f" novalidate>
+        <h2 id="fT">新增訂單</h2>
+        <label>入住日<input type="date" id="fIn" required></label>
+        <label>退房日<input type="date" id="fOut" required></label>
+        <label>狀態<select id="fSt"><option value="0">洽詢保留</option><option value="1">已收訂金</option><option value="2">已簽約</option><option value="4">屋主自用</option><option value="3">已取消</option></select></label>
+        <label>人數<input type="number" id="fP" min="1" max="7" value="2"></label>
+        <label>姓名<input id="fName" placeholder="例如：王小明、自用"></label>
+        <label>聯絡方式<input id="fCon" placeholder="電話或LINE"></label>
+        <label>租金（元）<input type="number" id="fRent" min="0" step="500"></label>
+        <label>押金（元）<input type="number" id="fDep" min="0" step="500"></label>
+        <label class="full">備註<textarea id="fNote" rows="2"></textarea></label>
+        <p class="note full" id="fInfo"></p>
+        <div class="acts"><button type="button" class="del" id="fDel" hidden>刪除</button><button type="button" id="fNew">清空</button><button type="submit" class="pri" id="fSave">儲存</button></div>
+      </form>
+      <h2>訂單</h2>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+{
+const OWNER='amandahokiya-commits',PUB='taitang3',PRIV='taitang3-data';
+const ST=['洽詢保留','已收訂金','已簽約','已取消','屋主自用'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const P=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nights=(a,b)=>Math.round((P(b)-P(a))/864e5);
+const md=s=>{const d=P(s);return `${d.getMonth()+1}/${d.getDate()}`};
+let token='';try{token=localStorage.getItem('tt3tok')||''}catch(e){}
+let B=[],bSha=null,editing=null,delArm=false,cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+function say(t,k){const m=$('msg');m.textContent=t;m.className='msg'+(k?' '+k:'');m.hidden=!t}
+async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',...(opt.headers||{})}});return r}
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+async function getFile(repo,path){const r=await gh(`/repos/${OWNER}/${repo}/contents/${path}`);if(r.status===404)return{text:null,sha:null};if(!r.ok)throw new Error(r.status);const j=await r.json();return{text:b64d(j.content),sha:j.sha}}
+async function putFile(repo,path,text,sha,msg){const r=await gh(`/repos/${OWNER}/${repo}/contents/${path}`,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(text),...(sha?{sha}:{})})});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return(await r.json()).content.sha}
+async function load(){
+  say('載入中…');
+  const f=await getFile(PRIV,'bookings.json');B=f.text?JSON.parse(f.text):[];bSha=f.sha;say('');render();
+}
+function busyList(){return B.filter(b=>b.st!==3&&b.out>b.in).map(b=>[b.in,addD(b.out,-1)]).sort((a,b)=>a[0]<b[0]?-1:1)}
+async function persist(note){
+  $('fSave').disabled=true;say('儲存中…');
+  try{
+    bSha=await putFile(PRIV,'bookings.json',JSON.stringify(B,null,1),bSha,note);
+    const pub=await getFile(PUB,'busy.json');
+    await putFile(PUB,'busy.json',JSON.stringify(busyList()),pub.sha,'更新空房日曆');
+    say('已儲存，前台約1分鐘後更新。','ok');
+  }catch(e){say('儲存沒有成功（'+e.message+'），請重新整理後再試一次。','err');}
+  $('fSave').disabled=false;render();
+}
+function cover(d){return B.filter(b=>b.st!==3&&b.in<=d&&d<b.out)}
+function render(){
+  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),lead=new Date(y,m,1).getDay(),t=ymd(new Date());
+  $('calT').textContent=`${y}年${m+1}月`;
+  let h='';for(let i=0;i<lead;i++)h+='<div class="cd blank"></div>';
+  for(let d=1;d<=n;d++){const x=`${y}-${pad(m+1)}-${pad(d)}`;const cs=cover(x);
+    h+=`<button class="cd${x===t?' today':''}" data-d="${x}"><span>${d}</span>${cs.map(b=>`<span class="t s${b.st}" data-id="${esc(b.id)}">${esc(b.name||ST[b.st])}</span>`).join('')}</button>`}
+  $('cal').innerHTML=h;
+  const L=B.slice().sort((a,b)=>a.in<b.in?-1:1).filter(b=>b.out>=t);
+  $('list').innerHTML=L.map(b=>`<div class="card" data-id="${esc(b.id)}"><b>${esc(b.name||'（未填姓名）')}</b><span class="tag s${b.st}">${ST[b.st]}</span><small>${md(b.in)} 入住 → ${md(b.out)} 退房・${nights(b.in,b.out)}晚・${b.p||''}人${b.rent?`・${Number(b.rent).toLocaleString()}元`:''}</small></div>`).join('')||'<p class="note">目前沒有訂單。</p>';
+}
+function fill(b,day){
+  editing=b?b.id:null;delArm=false;$('fDel').textContent='刪除';$('fDel').hidden=!b;$('fT').textContent=b?'修改訂單':'新增訂單';
+  $('fIn').value=b?b.in:(day||'');$('fOut').value=b?b.out:(day?addD(day,30):'');$('fSt').value=b?b.st:0;$('fP').value=b?b.p:2;
+  $('fName').value=b?b.name:'';$('fCon').value=b?b.con:'';$('fRent').value=b?b.rent||'':'';$('fDep').value=b?b.dep||'':'';$('fNote').value=b?b.note:'';info();
+  $('f').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function info(){const a=$('fIn').value,b=$('fOut').value;$('fInfo').textContent=a&&b&&b>a?`共 ${nights(a,b)} 晚（${md(a)} 入住，${md(b)} 早上退房）`:''}
+$('fIn').onchange=()=>{if($('fIn').value&&(!$('fOut').value||$('fOut').value<=$('fIn').value))$('fOut').value=addD($('fIn').value,30);info()};$('fOut').onchange=info;
+$('f').onsubmit=e=>{e.preventDefault();const a=$('fIn').value,b=$('fOut').value,st=+$('fSt').value;
+  if(!a||!b||b<=a){say('請確認入住日和退房日，退房日要晚於入住日。','err');return}
+  if(st!==3){const o=B.find(x=>x.id!==editing&&x.st!==3&&x.in<b&&a<x.out);if(o){say(`跟「${o.name||ST[o.st]}」（${md(o.in)}–${md(o.out)}）的日期重疊。`,'err');return}}
+  const rec={id:editing||('b'+Date.now().toString(36)),in:a,out:b,st,p:+$('fP').value||'',name:$('fName').value.trim(),con:$('fCon').value.trim(),rent:+$('fRent').value||0,dep:+$('fDep').value||0,note:$('fNote').value.trim(),upd:new Date().toISOString()};
+  B=B.filter(x=>x.id!==rec.id).concat(rec);fill(null);persist('更新訂單');};
+$('fDel').onclick=()=>{if(!delArm){delArm=true;$('fDel').textContent='再按一次確認刪除';return}B=B.filter(x=>x.id!==editing);fill(null);persist('刪除訂單')};
+$('fNew').onclick=()=>fill(null);
+$('cal').onclick=e=>{const t=e.target.closest('.t');if(t){fill(B.find(b=>b.id===t.dataset.id));return}const c=e.target.closest('.cd[data-d]');if(c)fill(null,c.dataset.d)};
+$('list').onclick=e=>{const c=e.target.closest('.card');if(c)fill(B.find(b=>b.id===c.dataset.id))};
+$('prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$('today').onclick=()=>{const t=new Date();cur=new Date(t.getFullYear(),t.getMonth(),1);render()};
+async function start(){
+  if(!token){$('loginBox').hidden=false;return}
+  const r=await gh(`/repos/${OWNER}/${PRIV}`);
+  if(!r.ok){$('loginBox').hidden=false;$('app').hidden=true;say('金鑰無法使用，請重新貼上。','err');return}
+  $('loginBox').hidden=true;$('app').hidden=false;$('logout').hidden=false;await load();
+}
+$('loginB').onclick=()=>{token=$('tok').value.trim();try{localStorage.setItem('tt3tok',token)}catch(e){}$('tok').value='';start()};
+$('logout').onclick=()=>{try{localStorage.removeItem('tt3tok')}catch(e){}location.reload()};
+start().catch(e=>say('載入失敗：'+e.message,'err'));
+}
+</script>
+</body></html>
